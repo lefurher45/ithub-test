@@ -1,0 +1,165 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model APPAREIL {
+  id_appareil       Int                 @id @default(autoincrement())
+  Marque            String?             @db.VarChar(50)
+  Modele            String?             @db.VarChar(50)
+  numero_serie      String?             @unique(map: "numero_serie") @db.VarChar(100)
+  id_user           Int
+  CLIENT            CLIENT              @relation(fields: [id_user], references: [id_user], onUpdate: Restrict, map: "APPAREIL_ibfk_1")
+  TICKET_REPARATION TICKET_REPARATION[]
+
+  @@index([id_user], map: "id_user")
+}
+
+model CATEGORIE {
+  id_categorie  Int       @id @default(autoincrement())
+  Nom_categorie String    @db.VarChar(100)
+  PRODUIT       PRODUIT[]
+}
+
+model CLIENT {
+  id_user         Int          @id
+  adresse_livr    String?      @db.Text
+  points_fidelite Int?         @default(0)
+  APPAREIL        APPAREIL[]
+  UTILISATEURS    UTILISATEURS @relation(fields: [id_user], references: [id_user], onDelete: Cascade, onUpdate: Restrict, map: "CLIENT_ibfk_1")
+  COMMANDE        COMMANDE[]
+}
+
+model COMMANDE {
+  id_commande     Int        @id @default(autoincrement())
+  date_commande   DateTime?  @default(now()) @db.DateTime(0)
+  statut_paiement String?    @db.VarChar(50)
+  id_user         Int
+  CLIENT          CLIENT     @relation(fields: [id_user], references: [id_user], onUpdate: Restrict, map: "COMMANDE_ibfk_1")
+  FACTURE         FACTURE?
+  contenir        contenir[]
+
+  @@index([id_user], map: "id_user")
+}
+
+model FACTURE {
+  id_facture       Int      @id @default(autoincrement())
+  num_fact         String?  @unique(map: "num_fact") @db.VarChar(50)
+  date_fact        DateTime @db.Date
+  montant_ttc      Decimal? @db.Decimal(10, 2)
+  methode_paiement String?  @db.VarChar(50)
+  id_commande      Int      @unique(map: "id_commande")
+  COMMANDE         COMMANDE @relation(fields: [id_commande], references: [id_commande], onUpdate: Restrict, map: "FACTURE_ibfk_1")
+}
+
+model FOURNISSEUR {
+  id_fournisseur    Int       @id @default(autoincrement())
+  nom_societe       String    @db.VarChar(100)
+  contact_nom       String?   @db.VarChar(100)
+  email_fournisseur String?   @db.VarChar(150)
+  telephone         String?   @db.VarChar(20)
+  PRODUIT           PRODUIT[]
+}
+
+model MESSAGE {
+  id_message       Int          @id @default(autoincrement())
+  contenu          String       @db.Text
+  date_publication DateTime?    @default(now()) @db.DateTime(0)
+  id_sujet         Int
+  id_user          Int
+  SUJET            SUJET        @relation(fields: [id_sujet], references: [id_sujet], onUpdate: Restrict, map: "MESSAGE_ibfk_1")
+  UTILISATEURS     UTILISATEURS @relation(fields: [id_user], references: [id_user], onUpdate: Restrict, map: "MESSAGE_ibfk_2")
+
+  @@index([id_sujet], map: "id_sujet")
+  @@index([id_user], map: "id_user")
+}
+
+model PRODUIT {
+  id_produit     Int          @id @default(autoincrement())
+  designation    String       @db.VarChar(150)
+  description    String?      @db.Text
+  prix_unitaire  Decimal      @db.Decimal(10, 2)
+  quantite_stock Int?         @default(0)
+  id_categorie   Int
+  id_fournisseur Int
+  CATEGORIE      CATEGORIE    @relation(fields: [id_categorie], references: [id_categorie], onUpdate: Restrict, map: "PRODUIT_ibfk_1")
+  FOURNISSEUR    FOURNISSEUR  @relation(fields: [id_fournisseur], references: [id_fournisseur], onUpdate: Restrict, map: "PRODUIT_ibfk_2")
+  contenir       contenir[]
+  necessiter     necessiter[]
+
+  @@index([id_categorie], map: "id_categorie")
+  @@index([id_fournisseur], map: "id_fournisseur")
+}
+
+model SUJET {
+  id_sujet      Int       @id @default(autoincrement())
+  titre_sujet   String    @db.VarChar(200)
+  date_creation DateTime? @default(now()) @db.DateTime(0)
+  MESSAGE       MESSAGE[]
+}
+
+model TECHNICIEN {
+  id_user           Int                 @id
+  specialite        String?             @db.VarChar(100)
+  niveau_expertise  String?             @db.VarChar(50)
+  UTILISATEURS      UTILISATEURS        @relation(fields: [id_user], references: [id_user], onDelete: Cascade, onUpdate: Restrict, map: "TECHNICIEN_ibfk_1")
+  TICKET_REPARATION TICKET_REPARATION[]
+}
+
+model TICKET_REPARATION {
+  id_ticket    Int          @id @default(autoincrement())
+  date_depot   DateTime?    @default(now()) @db.DateTime(0)
+  panne        String?      @db.Text
+  statut_av    String?      @db.VarChar(50)
+  id_appareil  Int
+  id_user_tech Int?
+  APPAREIL     APPAREIL     @relation(fields: [id_appareil], references: [id_appareil], onUpdate: Restrict, map: "TICKET_REPARATION_ibfk_1")
+  TECHNICIEN   TECHNICIEN?  @relation(fields: [id_user_tech], references: [id_user], onDelete: Restrict, onUpdate: Restrict, map: "TICKET_REPARATION_ibfk_2")
+  necessiter   necessiter[]
+
+  @@index([id_appareil], map: "id_appareil")
+  @@index([id_user_tech], map: "id_user_tech")
+}
+
+model UTILISATEURS {
+  id_user       Int                     @id @default(autoincrement())
+  Nom_user      String                  @db.VarChar(50)
+  Prenom_user   String                  @db.VarChar(50)
+  Email_user    String                  @unique(map: "Email_user") @db.VarChar(150)
+  user_password String                  @db.VarChar(255)
+  role_type     UTILISATEURS_role_type? @default(CLIENT)
+  CLIENT        CLIENT?
+  MESSAGE       MESSAGE[]
+  TECHNICIEN    TECHNICIEN?
+}
+
+model contenir {
+  id_commande Int
+  id_produit  Int
+  quantite    Int
+  COMMANDE    COMMANDE @relation(fields: [id_commande], references: [id_commande], onUpdate: Restrict, map: "contenir_ibfk_1")
+  PRODUIT     PRODUIT  @relation(fields: [id_produit], references: [id_produit], onUpdate: Restrict, map: "contenir_ibfk_2")
+
+  @@id([id_commande, id_produit])
+  @@index([id_produit], map: "id_produit")
+}
+
+model necessiter {
+  id_ticket         Int
+  id_produit        Int
+  quantite_utilisee Int?              @default(1)
+  TICKET_REPARATION TICKET_REPARATION @relation(fields: [id_ticket], references: [id_ticket], onUpdate: Restrict, map: "necessiter_ibfk_1")
+  PRODUIT           PRODUIT           @relation(fields: [id_produit], references: [id_produit], onUpdate: Restrict, map: "necessiter_ibfk_2")
+
+  @@id([id_ticket, id_produit])
+  @@index([id_produit], map: "id_produit")
+}
+
+enum UTILISATEURS_role_type {
+  CLIENT
+  TECHNICIEN
+  ADMIN
+}

@@ -1,0 +1,5 @@
+commande importante pour lancer la base ou l'utilitaire de la base de données
+
+sudo systemctl start apache2
+sudo systemctl start mariadb
+sudo systemctl enable apache2 mariadb
