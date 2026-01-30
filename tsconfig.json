@@ -1,4 +1,4 @@
-{
+{ 
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -22,7 +22,8 @@
       "@/*": ["./*"]
     }
   },
-  "include": [
+
+   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",

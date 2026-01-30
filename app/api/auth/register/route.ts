@@ -1,4 +1,4 @@
-// il s'agit de la route de creation de compte avec l'authentification et le retour du token genéré //
+ // il s'agit de la route de creation de compte avec l'authentification et le retour du token genéré //
                  /* IMPORT DES FONCTIONS ET LIBRAIRIES IMPORTANTE */
 import {NextRequest, NextResponse} from 'next/server'
 import {prisma} from '@/lib/prisma'
@@ -16,7 +16,7 @@ export async function POST(request:NextRequest){
         const {nom , prenom , email , password , role = 'CLIENT'} = body ;
 
         // on verifie si les champs sont remplies //
-        if (!nom || !prenom || !email || !!password){
+        if (!nom || !prenom || !email || !password){
             return NextResponse.json(
              {erro : 'Tous les champs sont obligatoires'},
              {status : 400}
