@@ -1,0 +1,177 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model CATEGORIE {
+  id_categorie    Int        @id @default(autoincrement()) @map("id_categorie")
+  Nom_categorie   String     @map("Nom_categorie") @db.VarChar(100)
+  PRODUIT         PRODUIT[]
+  
+  @@map("CATEGORIE")
+}
+
+model FOURNISSEUR {
+  id_fournisseur   Int        @id @default(autoincrement()) @map("id_fournisseur")
+  nom_societe      String     @map("nom_societe") @db.VarChar(100)
+  contact_nom      String?    @map("contact_nom") @db.VarChar(100)
+  email_fournisseur String?   @map("email_fournisseur") @db.VarChar(150)
+  telephone        String?    @map("telephone") @db.VarChar(20)
+  PRODUIT          PRODUIT[]
+  
+  @@map("FOURNISSEUR")
+}
+
+enum Role {
+  CLIENT
+  TECHNICIEN
+  ADMIN
+}
+
+model UTILISATEURS {
+  id_user        Int        @id @default(autoincrement()) @map("id_user")
+  Nom_user       String     @map("Nom_user") @db.VarChar(50)
+  Prenom_user    String     @map("Prenom_user") @db.VarChar(50)
+  Email_user     String     @unique @map("Email_user") @db.VarChar(150)
+  user_password  String     @map("user_password") @db.VarChar(255)
+  role_type      Role       @default(CLIENT) @map("role_type")
+  CLIENT         CLIENT?
+  TECHNICIEN     TECHNICIEN?
+  MESSAGE        MESSAGE[]
+  
+  @@map("UTILISATEURS")
+}
+
+model CLIENT {
+  id_user         Int       @id @map("id_user")
+  adresse_livr    String?   @map("adresse_livr") @db.Text
+  points_fidelite Int       @default(0) @map("points_fidelite")
+  UTILISATEURS    UTILISATEURS @relation(fields: [id_user], references: [id_user])
+  COMMANDE        COMMANDE[]
+  APPAREIL        APPAREIL[]
+  
+  @@map("CLIENT")
+}
+
+model TECHNICIEN {
+  id_user           Int       @id @map("id_user")
+  specialite        String?   @map("specialite") @db.VarChar(100)
+  niveau_expertise  String?   @map("niveau_expertise") @db.VarChar(50)
+  UTILISATEURS      UTILISATEURS @relation(fields: [id_user], references: [id_user])
+  TICKET_REPARATION TICKET_REPARATION[]
+  
+  @@map("TECHNICIEN")
+}
+
+model PRODUIT {
+  id_produit        Int               @id @default(autoincrement()) @map("id_produit")
+  designation       String            @map("designation") @db.VarChar(150)
+  description       String?           @map("description") @db.Text
+  prix_unitaire     Decimal           @map("prix_unitaire") @db.Decimal(10, 2)
+  quantite_stock    Int               @default(0) @map("quantite_stock")
+  id_categorie      Int               @map("id_categorie")
+  id_fournisseur    Int               @map("id_fournisseur")
+  CATEGORIE         CATEGORIE         @relation(fields: [id_categorie], references: [id_categorie])
+  FOURNISSEUR       FOURNISSEUR       @relation(fields: [id_fournisseur], references: [id_fournisseur])
+  contenir          contenir[]
+  necessiter        necessiter[]
+  
+  @@map("PRODUIT")
+}
+
+model COMMANDE {
+  id_commande       Int        @id @default(autoincrement()) @map("id_commande")
+  date_commande     DateTime   @default(now()) @map("date_commande")
+  statut_paiement   String?    @map("statut_paiement") @db.VarChar(50)
+  id_user           Int        @map("id_user")
+  CLIENT            CLIENT     @relation(fields: [id_user], references: [id_user])
+  FACTURE           FACTURE?
+  contenir          contenir[]
+  
+  @@map("COMMANDE")
+}
+
+model FACTURE {
+  id_facture        Int       @id @default(autoincrement()) @map("id_facture")
+  num_fact          String?   @unique @map("num_fact") @db.VarChar(50)
+  date_fact         DateTime  @map("date_fact")
+  montant_ttc       Decimal   @map("montant_ttc") @db.Decimal(10, 2)
+  methode_paiement  String?   @map("methode_paiement") @db.VarChar(50)
+  id_commande       Int       @unique @map("id_commande")
+  COMMANDE          COMMANDE  @relation(fields: [id_commande], references: [id_commande])
+  
+  @@map("FACTURE")
+}
+
+model APPAREIL {
+  id_appareil       Int                 @id @default(autoincrement()) @map("id_appareil")
+  Marque            String?             @map("Marque") @db.VarChar(50)
+  Modele            String?             @map("Modele") @db.VarChar(50)
+  numero_serie      String?             @unique @map("numero_serie") @db.VarChar(100)
+  id_user           Int                 @map("id_user")
+  CLIENT            CLIENT              @relation(fields: [id_user], references: [id_user])
+  TICKET_REPARATION TICKET_REPARATION[]
+  
+  @@map("APPAREIL")
+}
+
+model TICKET_REPARATION {
+  id_ticket         Int           @id @default(autoincrement()) @map("id_ticket")
+  date_depot        DateTime      @default(now()) @map("date_depot")
+  panne             String?       @map("panne") @db.Text
+  statut_av         String?       @map("statut_av") @db.VarChar(50)
+  id_appareil       Int           @map("id_appareil")
+  id_user_tech      Int?          @map("id_user_tech")
+  APPAREIL          APPAREIL      @relation(fields: [id_appareil], references: [id_appareil])
+  TECHNICIEN        TECHNICIEN?   @relation(fields: [id_user_tech], references: [id_user])
+  necessiter        necessiter[]
+  
+  @@map("TICKET_REPARATION")
+}
+
+model SUJET {
+  id_sujet          Int        @id @default(autoincrement()) @map("id_sujet")
+  titre_sujet       String     @map("titre_sujet") @db.VarChar(200)
+  date_creation     DateTime   @default(now()) @map("date_creation")
+  MESSAGE           MESSAGE[]
+  
+  @@map("SUJET")
+}
+
+model MESSAGE {
+  id_message        Int          @id @default(autoincrement()) @map("id_message")
+  contenu           String       @map("contenu") @db.Text
+  date_publication  DateTime     @default(now()) @map("date_publication")
+  id_sujet          Int          @map("id_sujet")
+  id_user           Int          @map("id_user")
+  SUJET             SUJET        @relation(fields: [id_sujet], references: [id_sujet])
+  UTILISATEURS      UTILISATEURS @relation(fields: [id_user], references: [id_user])
+  
+  @@map("MESSAGE")
+}
+
+model contenir {
+  id_commande       Int
+  id_produit        Int
+  quantite          Int
+  COMMANDE          COMMANDE @relation(fields: [id_commande], references: [id_commande])
+  PRODUIT           PRODUIT  @relation(fields: [id_produit], references: [id_produit])
+  
+  @@id([id_commande, id_produit])
+  @@map("contenir")
+}
+
+model necessiter {
+  id_ticket         Int
+  id_produit        Int
+  quantite_utilisee Int     @default(1)
+  TICKET_REPARATION TICKET_REPARATION @relation(fields: [id_ticket], references: [id_ticket])
+  PRODUIT           PRODUIT @relation(fields: [id_produit], references: [id_produit])
+  
+  @@id([id_ticket, id_produit])
+  @@map("necessiter")
+}
