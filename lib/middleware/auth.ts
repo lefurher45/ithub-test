@@ -8,10 +8,10 @@ import {verifyToken} from '@/lib/jwt';
 // cette fonction permettra de veriferir que le message envoyer par l'tuilisateur est une demande de conexion contenant un token valide avec un baer  au debut //
 
 export function authenticate(request: NextRequest){
-    const authHeader = request.headers.get('autorization');
+    const authHeader = request.headers.get('authorization');
 
     // si cette requete ne contient pas Baarer ' au debut donc elle est invalide //
-    if(!authHeader || !authHeader.startsWith('Bearer')) {
+    if(!authHeader || !authHeader.startsWith('Bearer ')) {
         return {error : 'Token manquant ou invalide',status :401}
     }
 
