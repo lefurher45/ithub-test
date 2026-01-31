@@ -1,5 +1,6 @@
 // lib/prisma.ts - Version pour Prisma v5
 import { PrismaClient } from '@prisma/client'
+const prismaClient = new PrismaClient()
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
