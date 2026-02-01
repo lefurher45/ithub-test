@@ -1,65 +1,143 @@
-import Image from "next/image";
+import logo from "./assets/logo.png"
+import panier from "./assets/panier.png";
+import chercher from "./assets/chercher.png";
+import communaute from "./assets/communaute.png";
+import React, { useState } from 'react';
+import PC from "./assets/PC.jpg";
+import telephone from "./assets/telephone.jpg";
+import TV from "./assets/TV.jpg";
+import peripherique from "./assets/peripherique.jpg";
+import composant from "./assets/composant.jpg";
+import ImageSon from "./assets/ImageSon.jpg";
+import gaming from "./assets/gaming.jpg";
+import secondeVie from "./assets/secondeVie.jpg";
+import montagePC from "./assets/montagePC.jpg";
 
-export default function Home() {
+
+
+function App() {
+
+    const [isActive, setIsActive] = useState(false);
+    const toggleMenu = () => {
+    setIsActive(!isActive);
+  };
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+    <div className="conteneur">
+        <div className="logobar">
+          <img className="logo" src={logo} alt="logo" width="100" />
+            <h2>ITHubStore</h2>
+            <button className="search">
+                <img src={chercher} alt="explorer" className="search-icon" width="25"/> 
+                <span className="search-text">Explorer nos produits</span>
+            </button>
+            <div className="Btn">
+                <button className="btnpanier"><img src={panier} alt="panier" width="25" /></button>
+                <button className="btnconnexion">Se connecter</button>
+            </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="navbar">
+            <button id="burger-menu" className={`burger-menu ${isActive ? 'active' : ''}`} onClick={toggleMenu}>
+                <span className="line1"></span>
+                <span className="line2"></span>
+                <span className="line3"></span>
+            </button>
+  
+            <nav className={`nav-container ${isActive ? 'active' : ''}`}>
+            <div className="options">
+                <select name="option" id="option-select">
+                    <option value="">Nos produits</option>
+                    <option value="1">Informatique</option>
+                    <option value="2">Connectiques</option>
+                    <option value="3">Téléphonie</option>
+                    <option value="4">Seconde vie</option>
+                    <option value="5">Jeux & loisir</option>
+                    <option value="6">Objets connectés</option>
+                    <option value="7">Consommables</option>
+                </select>
+            </div>
+        
+                <ul>
+                    <li><a href="#">Nouveautés</a></li>
+                    <li><a href="#">Assistant IA</a></li>
+                    <li><a href="#">Promotions</a></li>
+                    <li><a href="#">Services</a></li>
+                </ul>
+            </nav>     
         </div>
-      </main>
+
+        <div className="exposition">
+            <h4>Votre Hub Technologique de Confiance</h4>
+            <p>Découvrez les meilleurs PC, composants et accéssoires informatiques avec une communauté d'experts à votre écoute</p>
+            <button><img src={communaute} alt="communaute" width="35" /> Rejoindre la communauté </button>
+        </div>
     </div>
-  );
+    <div className="Achat">
+        <h3>Produits Populaires</h3>
+        <p>Découvrez notre sélection des produits les plus appréciés par notre communauté</p>
+        <div className="produit">
+        <div className="card">
+            <h4>PC portables</h4>
+            <img src={PC} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        <div className="card">
+          <h4>Smartphones</h4>
+            <img src={telephone} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        <div className="card">
+            <h4>TV</h4>
+            <img src={TV} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        <div className="card">
+            <h4>Périphériques</h4>
+            <img src={peripherique} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        <div className="card">
+            <h4>Composants</h4>
+            <img src={composant} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        <div className="card">
+            <h4>Image & Son</h4>
+            <img src={ImageSon} alt="" />
+            <button className="card-btn"><li><a href="#">Voir+</a></li></button>
+        </div>
+        </div>
+    </div>
+    <div className="text-decouvrir">
+        <h2>A DECOUVRIR</h2> 
+        <p>Conseils, inspirations, inovations</p>
+    </div>
+        
+    <div className="decouvrir">
+        <div className="box-decouvrir">
+            <button> 
+                <img src={gaming} alt="" />
+                <li><a href="#"><h2>Gaming</h2></a></li>
+            </button>
+        </div>
+        <div className="right-column">
+            <div className="card-decouvrir">
+                <button>
+                    <img src={secondeVie} alt="" />
+                    <li><a href="#"><h2>Seconde Vie</h2></a></li>
+                </button>
+            </div>
+            <div className="card-decouvrir">
+                <button>
+                    <img src={montagePC} alt="" />
+                    <li><a href="#"><h2>Montez votre PC</h2></a></li>
+                </button>
+            </div>
+        </div>
+    </div>
+    </>
+    )
 }
+
+export default App
