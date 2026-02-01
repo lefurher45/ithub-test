@@ -1,5 +1,6 @@
 /* nous allons implementer la route qui va recuperer les info de l'utilisateur a partir du token */
 // on fait les imports //
+
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma} from "@/app/generated/prisma/browser";
 import { authenticate } from "@/lib/middleware/auth";
@@ -7,9 +8,11 @@ import { prisma } from "@/lib/prisma";
 
                        /* ON IMPLEMENTE LA FONCTION PRINCIPAL  QUI VA  RECEVOIR LA REQUETE */
 // cette fonction permet de recupere la requete envoyé par le client */
+
 export async function GET(request : NextRequest){
     try {
         // on verifie l'authentifiaction de l'utilisateur 
+
         const authResut = authenticate(request);
 
         if ('error'  in authResut) {
@@ -20,6 +23,7 @@ export async function GET(request : NextRequest){
         }
         const {user} = authResut;
         // on recupère les informations de l'utlisateur //
+
         const userData = await prisma.uTILISATEURS.findUnique({
             where:{id_user:user.userId},
             select: {
@@ -30,12 +34,14 @@ export async function GET(request : NextRequest){
                 role_type:true,
 
                 // on va unclure les données du role aussi //
+
               CLIENT:user.role === 'CLIENT',
                 TECHNICIEN: user.role === 'TECHNICIEN' || user.role === 'ADMIN'
             }
         });
 
         /* si il y'a rien dans la base pour ce utilisateur on doit informer */
+        
         if(!userData) {
             return NextResponse.json(
                 {error : "L'utilisateur non trouvé"},

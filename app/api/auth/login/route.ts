@@ -1,5 +1,6 @@
 /* nous allons implementer le code qui s'occupe de la connexion de notre utilisateur déja enregistrer */
 /* les importations importantes */
+
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/app/generated/prisma/browser";
 import { verifyPassword } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { generateAccessToken } from "@/lib/jwt";
 import { prisma } from "@/lib/prisma";
 import { error } from "console";
 
-                       /* FONCTION DE RECUPERATION DES INFO ENVOYER PAR LE FONTEND */
+                       /* FONCTION DE RECUPERATION DES INFO ENVOYER PAR LE FRONTEND */
 // nous allons recuperer l'emailet le mot de passe entrer par notre utilisateur qui veut se connecter  donc nous allons etudier cela //
 export async function POST(request:NextRequest) {
     try{
@@ -15,6 +16,7 @@ export async function POST(request:NextRequest) {
         const {email , password } = body;
 
         /* on verifie que l'utilisateur a bien entrer les informations */
+
         if (!email || !password){
             return NextResponse.json(
                 {error : 'Email et mot de passe sont obligatoires '},
@@ -22,7 +24,8 @@ export async function POST(request:NextRequest) {
             );
         }
 
-        // il va chercher l'utilisateur de la ase de donnée //
+        // il va chercher l'utilisateur dans la base de donnée //
+
         const user = await prisma.uTILISATEURS.findUnique({
             where:{Email_user:email}
         });
@@ -34,6 +37,7 @@ export async function POST(request:NextRequest) {
         }
 
         // on verifie le mot de passe
+
         const isValidPassword = await verifyPassword(password, user.user_password);
         
         if (!isValidPassword){
@@ -43,13 +47,15 @@ export async function POST(request:NextRequest) {
             );
         }
         /* nous allons génére le token qui va permettre et autorisé la connexion*/
+
       const token = generateAccessToken({
         userId: user.id_user,
         email: user.Email_user,
         role: user.role_type as any 
     });
 
-    /* on va retourner la reponse au navigateut */
+    /* on va retourner la reponse au navigateur */
+    
     const {user_password, ...userWithoutPassword} = user ;
     return NextResponse.json({
         message:'connexion réussie',

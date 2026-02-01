@@ -1,4 +1,5 @@
 /*nous allons implementer le code qui va genrer la gestion d'une categorie */
+
 import {NextRequest, NextResponse} from 'next/server';
 import { prisma} from '@/lib/prisma';
 import { authenticate  , requireRole} from '@/lib/middleware/auth';
@@ -7,13 +8,16 @@ import { authenticate  , requireRole} from '@/lib/middleware/auth';
 
 
                     /* FONCTION QUI PERMET LA CRECUPERATION DE LA CATEGORIE PAR L'ID */
+
 export async function GET(request : NextRequest , {params }: { params: Promise<{ id: string }> }){
       try{
         // CORRECTION ICI: params est une Promise, on doit utiliser await
+
         const { id } = await params; // ← AJOUTEZ "await" ici
         const categoryId = parseInt(id);
 
         // on verifie si l'id saisie n'est pas nul //
+
         if(isNaN(categoryId)){
             return NextResponse.json(
                 {error : 'ID invalide'},
@@ -73,6 +77,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Vérifier le rôle
+
     const roleError = requireRole('ADMIN', authResult.user);
     if (roleError) {
       return NextResponse.json(
@@ -151,6 +156,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 // DELETE une catégorie (admin seulement)
+
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // CORRECTION: Await sur params
@@ -158,6 +164,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const categoryId = parseInt(id);
 
     // Vérifier l'authentification
+
     const authResult = authenticate(request);
     if ('error' in authResult) {
       return NextResponse.json(
@@ -167,6 +174,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     // Vérifier le rôle
+
     const roleError = requireRole('ADMIN', authResult.user);
     if (roleError) {
       return NextResponse.json(
@@ -183,6 +191,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     // Vérifier si la catégorie existe
+
     const existingCategory = await prisma.cATEGORIE.findUnique({
       where: { id_categorie: categoryId },
       include: {
@@ -200,6 +209,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     // Vérifier si la catégorie a des produits
+
     if (existingCategory.PRODUIT.length > 0) {
       return NextResponse.json(
         { error: 'Impossible de supprimer une catégorie contenant des produits' },
@@ -208,6 +218,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     // Supprimer la catégorie
+    
     await prisma.cATEGORIE.delete({
       where: { id_categorie: categoryId }
     });

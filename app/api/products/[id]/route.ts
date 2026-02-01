@@ -114,6 +114,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     }
 
     // Validation partielle (seulement les champs fournis)
+
     const updateData: any = {};
 
     if (designation !== undefined) {
@@ -162,6 +163,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       }
 
       // Vérifier que la catégorie existe
+
       const categorie = await prisma.cATEGORIE.findUnique({
         where: { id_categorie: categorieId }
       });
@@ -186,6 +188,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       }
 
       // Vérifier que le fournisseur existe
+
       const fournisseur = await prisma.fOURNISSEUR.findUnique({
         where: { id_fournisseur: fournisseurId }
       });
@@ -201,6 +204,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     }
 
     // Mettre à jour le produit
+
     const updatedProduct = await prisma.pRODUIT.update({
       where: { id_produit: id },
       data: updateData,
@@ -235,6 +239,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 }
 
 // DELETE un produit (admin seulement)
+
 export async function DELETE(request: NextRequest, { params }: Params) {
   try {
     // Vérifier l'authentification
@@ -247,6 +252,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier le rôle
+
     const roleError = requireRole('ADMIN', authResult.user);
     if (roleError) {
       return NextResponse.json(
@@ -264,6 +270,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit existe
+
     const existingProduct = await prisma.pRODUIT.findUnique({
       where: { id_produit: id }
     });
@@ -276,6 +283,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit est utilisé dans des commandes
+
     const inCommands = await prisma.contenir.findFirst({
       where: { id_produit: id }
     });
@@ -288,6 +296,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit est utilisé dans des tickets de réparation
+
     const inTickets = await prisma.necessiter.findFirst({
       where: { id_produit: id }
     });
@@ -300,6 +309,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Supprimer le produit
+    
     await prisma.pRODUIT.delete({
       where: { id_produit: id }
     });

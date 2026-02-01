@@ -1,4 +1,5 @@
 /* nous allons implementer les principal focntion de GET ET POST  de nos products */
+
 import  {NextRequest, NextResponse} from 'next/server'
 import  {prisma} from '@/lib/prisma'
 import { authenticate, requireRole } from '@/lib/middleware/auth'
@@ -7,7 +8,8 @@ import { parseSetCookie } from 'next/dist/compiled/@edge-runtime/cookies';
 import { turborepoTraceAccess } from 'next/dist/build/turborepo-access-trace';
 
              /* FONCTION GET DES PRODUCTS*/
-// la premiere fonction a pour role de recuperer les poroduitc par les differents filtres //
+// la premiere fonction a pour role de recuperer les produits par les differents filtres //
+
 export async function GET(request:NextRequest) {
     try{
         const  {searchParams} = new URL(request.url);
@@ -33,13 +35,15 @@ export async function GET(request:NextRequest) {
             {description : { contains:search}}
         ];
       }
-      // nous allons ajouter une condition pour la selectionpar prix //
+      // nous allons ajouter une condition pour la selection par prix //
       if(minPrice||maxPrice){
         where.prix_unitaire={};
-        if (minPrice) where.prix_unitaire.lte = parseFloat(minPrice);
+        if (minPrice) where.prix_unitaire.gte = parseFloat(minPrice);
         if(maxPrice) where.prix_unitaire.lte = parseFloat(maxPrice);
       }
-      // beaucoup plus simple a comprendre il s'agit de la partie qui va envoyer les produits en total y compris leur nombre et les partegera sous forme de liste par page donc deux informations //
+      // beaucoup plus simple a comprendre il s'agit de la partie qui va envoyer les produits en total y compris 
+      // leur nombre et les partegera sous forme de liste par page donc deux informations //
+
       const  [products,total] = await Promise.all([
         prisma.pRODUIT.findMany({
             where,
@@ -97,6 +101,7 @@ export async function GET(request:NextRequest) {
 export async function POST (request : NextRequest) {
     try{
         // on verife d'abord que la personne est connecté et a une session //
+
         const authResult = authenticate(request);
         if('error' in authResult) {
             return NextResponse.json(
@@ -106,6 +111,7 @@ export async function POST (request : NextRequest) {
         }
 
         // nous allons agalement 'assureer que il s'agit de l'admin //
+
         const roleError = requireRole('ADMIN' , authResult.user);
         if(roleError){
             return NextResponse.json(
@@ -115,7 +121,7 @@ export async function POST (request : NextRequest) {
             );
         }
 
-        // on recupere les donnés envoyer par l'admin a l'aide d'un body //
+        // on recupere les données envoyer par l'admin a l'aide d'un body //
         const body = await request.json();
         const{
             designation,
@@ -126,7 +132,7 @@ export async function POST (request : NextRequest) {
             id_fournisseur
         } = body ;
 
-        // on valide les informations decoriqué //
+        // on valide les informations decortiqué //
         const errors : string[] = [];
 
         if (!designation || designation.trim().length < 2) {
@@ -134,7 +140,7 @@ export async function POST (request : NextRequest) {
         }
 
         if(!prix_unitaire || isNaN(parseFloat(prix_unitaire)) || parseFloat(prix_unitaire) <= 0){
-            errors.push('le prix unitaire doit etre un nobre positif');
+            errors.push('le prix unitaire doit etre un nombre positif');
         }
 
           if (quantite_stock < 0) {
@@ -155,6 +161,7 @@ export async function POST (request : NextRequest) {
         }
 
     // on va verifer si la categorie existe  a la quelle il veut ajouter le produit en question */
+    
     const categorie = await prisma.cATEGORIE.findUnique({
         where: {id_categorie:parseInt(id_categorie)}
     });

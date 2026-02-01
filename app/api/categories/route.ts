@@ -1,11 +1,13 @@
 // il s'agit de creer la route qui va permettre de creer la route pour reucperer les categories mais aussi les creez //
+
 import { NextRequest,NextResponse } from "next/server";
 import { Prisma } from "@/app/generated/prisma/browser";
 import { authenticate, requireRole } from '@/lib/middleware/auth';
 import { prisma } from "@/lib/prisma";
 
-                                /* FONCTION DE RECUPERATION ET DE CHARGMENT DES CATEGORIES */
+                                /* FONCTION DE RECUPERATION ET DE CHARGEMENT DES CATEGORIES */
 // cette fonction va permettre de recuperes les categories qui sont public //
+
 export async function GET(request:NextRequest){
     try{
         const categories = await prisma.cATEGORIE.findMany({
@@ -27,18 +29,20 @@ export async function GET(request:NextRequest){
 
                        /* FONCTION  AUTORISANT LA CREATION DES CATEGORIES */
 /* cette fonction permet de verifier le role de l'utilisateur avant de l'autoriser la creation de la categorie */
+
 export async function POST(request : NextRequest) {
     try{
         // nous verifions l'authentification 
         const authResult = authenticate(request);
         if('error' in authResult){
             return NextResponse.json(
-                {erro : authResult.error},
+                {error : authResult.error},
                 {status:authResult.status}
             );
         }
 
         // on verifie le role normalement seul l'admin peut creer */
+
         const roleError = requireRole('ADMIN',authResult.user);
         if(roleError){
             return NextResponse.json(
@@ -48,10 +52,11 @@ export async function POST(request : NextRequest) {
         }
 
         // si c'est correct on recupère les données //
+
         const body = await request.json();
         const {Nom_categorie} = body;
         /// validation ///
-        if (!Nom_categorie || Nom_categorie.trim() < 2 ){
+        if (!Nom_categorie || Nom_categorie.trim().length < 2 ){
             return NextResponse.json(
                 {error : 'Le nom de la catégorie doit contenir au moins 2 caractères'},
                 {status : 400}
@@ -59,6 +64,7 @@ export async function POST(request : NextRequest) {
         }
 
         // important de verifier l'existance effective de la catégorie //
+
         const existingCategory = await prisma.cATEGORIE.findFirst({
             where : {
                 Nom_categorie : {
@@ -76,6 +82,7 @@ export async function POST(request : NextRequest) {
 
 
         // on creer la catégorie 
+
         const category = await prisma.cATEGORIE.create({
             data : {
                 Nom_categorie : Nom_categorie.trim()

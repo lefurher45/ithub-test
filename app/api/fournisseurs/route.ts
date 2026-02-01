@@ -1,4 +1,5 @@
 // app/api/fournisseurs/route.ts (crée ce fichier rapidement)
+
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { authenticate, requireRole } from '@//lib/middleware/auth';
