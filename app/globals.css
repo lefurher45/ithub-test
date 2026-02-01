@@ -33,7 +33,9 @@ body{
     background-color: #fff;
     color: #333;
     border: none;
-    width: 70%;
+    /* let the search grow but not overflow */
+    width: auto;
+    flex: 1 1 60%;
     padding: 10px 20px;
     border-radius: 25px;
     font-size: 16px;
@@ -43,8 +45,8 @@ body{
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-left: 2em;
-    margin-right: 2em;
+    margin-left: 1.2em;
+    margin-right: 1.2em;
 }
 
 .search:hover {
@@ -57,7 +59,7 @@ body{
 
 .Btn {
     display: flex;
-    gap: 15px;
+    gap: 14px;
     align-items: center;
 }
 
@@ -74,6 +76,11 @@ body{
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+/* small extra spacing override when inside logobar */
+.logobar .Btn {
+    gap: 12px;
 }
 
 .btnpanier:hover, .btnconnexion:hover {
@@ -210,11 +217,11 @@ body{
     background-color: #f9f9f9;
     border-radius: 8px;
     text-align: center;
-    height: 300px;
-    width: 300px;
     display: flex;
     flex-direction: column;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    height: auto;
 }
 
 .card-btn {
@@ -468,9 +475,41 @@ nav ul li a:hover {
 }
 
 .card img{
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 6px;
+}
+
+/* improve discover boxes layout */
+.box-decouvrir {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    max-width: 1200px;
+    margin: 0 auto 2em;
+}
+
+.decouvrir-item img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+        border-radius: 8px;
+}
+
+/* Make discover images follow the same grid/height as product cards when placed in .produit */
+.produit .decouvrir-item img {
+    height: 220px;
+    object-fit: cover;
+}
+
+@media (max-width: 900px) {
+    .box-decouvrir {
+        grid-template-columns: 1fr;
+    }
 }
 
 .card-btn {

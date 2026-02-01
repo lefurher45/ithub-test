@@ -1,3 +1,4 @@
+"use client"; // <--- Ajoutez cette ligne précise ici
 import React, { useState } from 'react';
 import Image from 'next/image';
 
@@ -25,17 +26,17 @@ function App() {
   };
   return (
     <>
-    <div className="conteneur">
-          <Image className="logo" src={logo} alt="logo" width={100} height={100} />
+    <div className="logobar">
         <Image className="logo" src={logo} alt="logo" width={100} height={100} />
             <h2>ITHubStore</h2>
             <button className="search">
                 <Image src={chercher} alt="explorer" className="search-icon" width={25} height={25} /> 
                 <span className="search-text">Explorer nos produits</span>
             </button>
-                <button className="btnpanier" aria-label="Voir le panier"><Image src={panier} alt="panier" width={25} height={25} /></button>
+            <div className="Btn">
                 <button className="btnpanier" aria-label="Voir le panier"><Image src={panier} alt="panier" width={25} height={25} /></button>
                 <button className="btnconnexion">Se connecter</button>
+            </div>
             </div>
 
         <div className="navbar">
@@ -71,12 +72,12 @@ function App() {
         <div className="exposition">
             <h4>Votre Hub Technologique de Confiance</h4>
                 <button aria-label="Rejoindre la communauté"><Image src={communaute} alt="communaute" width={35} height={35} /> Rejoindre la communauté </button>
-                <button aria-label="Rejoindre la communauté"><Image src={communaute} alt="communaute" width={35} height={35} /> Rejoindre la communauté </button>
         </div>
 
         <div className="Achat">
         <h3>Produits Populaires</h3>
         <p>Découvrez notre sélection des produits les plus appréciés par notre communauté</p>
+        <div className="produit">
         <div className="card">
             <h4>PC portables</h4>
             <Image src={PC} alt="PC portables" width={300} height={300} />
@@ -107,6 +108,7 @@ function App() {
             <Image src={ImageSon} alt="Image & Son" width={300} height={300} />
                 <a className="card-btn" href="#">Voir+</a>
         </div>
+        </div>
     </div>
 
     <div className="text-decouvrir">
@@ -114,7 +116,7 @@ function App() {
         <p>Conseils, inspirations, inovations</p>
     </div>
     
-        <div className="box-decouvrir">
+        <div className="produit">
         <a className="decouvrir-item" href="#"> 
             <Image src={gaming} alt="Gaming" width={400} height={400} />
             <h2>Gaming</h2>
