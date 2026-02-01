@@ -68,19 +68,25 @@ model TECHNICIEN {
 }
 
 model PRODUIT {
-  id_produit        Int               @id @default(autoincrement()) @map("id_produit")
-  designation       String            @map("designation") @db.VarChar(150)
-  description       String?           @map("description") @db.Text
-  prix_unitaire     Decimal           @map("prix_unitaire") @db.Decimal(10, 2)
-  quantite_stock    Int               @default(0) @map("quantite_stock")
-  id_categorie      Int               @map("id_categorie")
-  id_fournisseur    Int               @map("id_fournisseur")
-  CATEGORIE         CATEGORIE         @relation(fields: [id_categorie], references: [id_categorie])
-  FOURNISSEUR       FOURNISSEUR       @relation(fields: [id_fournisseur], references: [id_fournisseur])
-  contenir          contenir[]
-  necessiter        necessiter[]
+  id_produit     Int      @id @default(autoincrement())
+  designation    String   @db.VarChar(150)
+  description    String?  @db.Text
+  prix_unitaire  Decimal  @db.Decimal(10, 2)
+  quantite_stock Int
+  id_categorie   Int
+  id_fournisseur Int
   
-  @@map("PRODUIT")
+  // Relation vers les images
+  images         IMAGE[]
+}
+
+model IMAGE {
+  id_image   Int     @id @default(autoincrement())
+  url        String  @db.VarChar(255)
+  id_produit Int
+  
+  // Relation vers le produit (Note le references: [id_produit])
+  produit    PRODUIT @relation(fields: [id_produit], references: [id_produit])
 }
 
 model COMMANDE {
