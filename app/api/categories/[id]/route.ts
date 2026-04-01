@@ -24,7 +24,7 @@ export async function GET(request : NextRequest , {params }: { params: Promise<{
                 { status : 400}
             );
         }
-        const category = await prisma.cATEGORIE.findUnique({
+        const category = await prisma.categorie.findUnique({
             where : { id_categorie : categoryId },
             include:{
                 PRODUIT:{
@@ -105,7 +105,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Vérifier si la catégorie existe
-    const existingCategory = await prisma.cATEGORIE.findUnique({
+    const existingCategory = await prisma.categorie.findUnique({
       where: { id_categorie: categoryId }
     });
 
@@ -117,7 +117,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Vérifier si un autre nom existe déjà
-    const duplicateCategory = await prisma.cATEGORIE.findFirst({
+    const duplicateCategory = await prisma.categorie.findFirst({
       where: {
         id_categorie: { not: categoryId },
         Nom_categorie: {
@@ -134,7 +134,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Mettre à jour la catégorie
-    const updatedCategory = await prisma.cATEGORIE.update({
+    const updatedCategory = await prisma.categorie.update({
       where: { id_categorie: categoryId },
       data: {
         Nom_categorie: Nom_categorie.trim()
@@ -192,7 +192,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     // Vérifier si la catégorie existe
 
-    const existingCategory = await prisma.cATEGORIE.findUnique({
+    const existingCategory = await prisma.categorie.findUnique({
       where: { id_categorie: categoryId },
       include: {
         PRODUIT: {
@@ -219,7 +219,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     // Supprimer la catégorie
     
-    await prisma.cATEGORIE.delete({
+    await prisma.categorie.delete({
       where: { id_categorie: categoryId }
     });
 

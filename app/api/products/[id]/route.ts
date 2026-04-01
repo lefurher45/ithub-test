@@ -1,42 +1,46 @@
 // app/api/products/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { authenticate, requireRole }  from '@/lib/middleware/auth'
-
-interface Params {
-  params: {
-    id: string;
-  };
-}
+import { authenticate, requireRole } from '@/lib/middleware/auth';
 
 // GET un produit par ID (public)
-export async function GET(request: NextRequest, { params }: Params) {
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
-    const id = parseInt(params.id);
+    const { id } = await context.params;
+    const productId = parseInt(id);
 
-    if (isNaN(id)) {
+    if (isNaN(productId)) {
       return NextResponse.json(
         { error: 'ID invalide' },
         { status: 400 }
       );
     }
 
-    const product = await prisma.pRODUIT.findUnique({
-      where: { id_produit: id },
+    const product = await prisma.produit.findUnique({
+      where: { id_produit: productId },
       include: {
-        CATEGORIE: {
+        categorie: {
           select: {
             id_categorie: true,
             Nom_categorie: true
           }
         },
-        FOURNISSEUR: {
+        fournisseur: {
           select: {
             id_fournisseur: true,
             nom_societe: true,
             contact_nom: true,
             email_fournisseur: true,
             telephone: true
+          }
+        },
+        images: {  // ← AJOUT : inclure les images
+          select: {
+            id: true,
+            url: true
           }
         }
       }
@@ -49,9 +53,7 @@ export async function GET(request: NextRequest, { params }: Params) {
       );
     }
 
-    return NextResponse.json({
-      product
-    });
+    return NextResponse.json({ product });
 
   } catch (error) {
     console.error('Erreur lors de la récupération du produit:', error);
@@ -63,7 +65,10 @@ export async function GET(request: NextRequest, { params }: Params) {
 }
 
 // PUT mettre à jour un produit (admin seulement)
-export async function PUT(request: NextRequest, { params }: Params) {
+export async function PUT(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
     // Vérifier l'authentification
     const authResult = authenticate(request);
@@ -83,8 +88,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
       );
     }
 
-    const id = parseInt(params.id);
-    if (isNaN(id)) {
+    const { id } = await context.params;
+    const productId = parseInt(id);
+
+    if (isNaN(productId)) {
       return NextResponse.json(
         { error: 'ID invalide' },
         { status: 400 }
@@ -98,12 +105,13 @@ export async function PUT(request: NextRequest, { params }: Params) {
       prix_unitaire,
       quantite_stock,
       id_categorie,
-      id_fournisseur
+      id_fournisseur,
+      images  // ← AJOUT : tableau des URLs d'images à remplacer
     } = body;
 
     // Vérifier si le produit existe
-    const existingProduct = await prisma.pRODUIT.findUnique({
-      where: { id_produit: id }
+    const existingProduct = await prisma.produit.findUnique({
+      where: { id_produit: productId }
     });
 
     if (!existingProduct) {
@@ -113,8 +121,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       );
     }
 
-    // Validation partielle (seulement les champs fournis)
-
+    // Validation partielle
     const updateData: any = {};
 
     if (designation !== undefined) {
@@ -162,9 +169,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
         );
       }
 
-      // Vérifier que la catégorie existe
-
-      const categorie = await prisma.cATEGORIE.findUnique({
+      const categorie = await prisma.categorie.findUnique({
         where: { id_categorie: categorieId }
       });
 
@@ -187,9 +192,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
         );
       }
 
-      // Vérifier que le fournisseur existe
-
-      const fournisseur = await prisma.fOURNISSEUR.findUnique({
+      const fournisseur = await prisma.fournisseur.findUnique({
         where: { id_fournisseur: fournisseurId }
       });
 
@@ -203,22 +206,55 @@ export async function PUT(request: NextRequest, { params }: Params) {
       updateData.id_fournisseur = fournisseurId;
     }
 
-    // Mettre à jour le produit
+    // Mise à jour en transaction si images fournies
+    const updatedProduct = await prisma.$transaction(async (tx: any) => {
+      // 1. Mettre à jour le produit
+      const product = await tx.produit.update({
+        where: { id_produit: productId },
+        data: updateData
+      });
 
-    const updatedProduct = await prisma.pRODUIT.update({
-      where: { id_produit: id },
-      data: updateData,
+      // 2. Si des images sont fournies, remplacer toutes les images
+      if (images !== undefined) {
+        // Supprimer les anciennes images
+        await tx.image.deleteMany({
+          where: { id_produit: productId }
+        });
+
+        // Ajouter les nouvelles images
+        if (images.length > 0) {
+          await tx.image.createMany({
+            data: images.map((url: string) => ({
+              url: url,
+              id_produit: productId
+            }))
+          });
+        }
+      }
+
+      return product;
+    });
+
+    // Récupérer le produit complet avec ses relations
+    const productWithDetails = await prisma.produit.findUnique({
+      where: { id_produit: productId },
       include: {
-        CATEGORIE: {
+        cATEGORIE: {
           select: {
             id_categorie: true,
             Nom_categorie: true
           }
         },
-        FOURNISSEUR: {
+        fOURNISSEUR: {
           select: {
             id_fournisseur: true,
             nom_societe: true
+          }
+        },
+        iMAGE: {
+          select: {
+            id: true,
+            url: true
           }
         }
       }
@@ -226,7 +262,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
     return NextResponse.json({
       message: 'Produit mis à jour avec succès',
-      product: updatedProduct
+      product: productWithDetails
     });
 
   } catch (error) {
@@ -239,8 +275,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
 }
 
 // DELETE un produit (admin seulement)
-
-export async function DELETE(request: NextRequest, { params }: Params) {
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
     // Vérifier l'authentification
     const authResult = authenticate(request);
@@ -252,7 +290,6 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier le rôle
-
     const roleError = requireRole('ADMIN', authResult.user);
     if (roleError) {
       return NextResponse.json(
@@ -261,8 +298,10 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       );
     }
 
-    const id = parseInt(params.id);
-    if (isNaN(id)) {
+    const { id } = await context.params;
+    const productId = parseInt(id);
+
+    if (isNaN(productId)) {
       return NextResponse.json(
         { error: 'ID invalide' },
         { status: 400 }
@@ -270,9 +309,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit existe
-
-    const existingProduct = await prisma.pRODUIT.findUnique({
-      where: { id_produit: id }
+    const existingProduct = await prisma.produit.findUnique({
+      where: { id_produit: productId }
     });
 
     if (!existingProduct) {
@@ -283,9 +321,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit est utilisé dans des commandes
-
     const inCommands = await prisma.contenir.findFirst({
-      where: { id_produit: id }
+      where: { id_produit: productId }
     });
 
     if (inCommands) {
@@ -296,9 +333,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     }
 
     // Vérifier si le produit est utilisé dans des tickets de réparation
-
     const inTickets = await prisma.necessiter.findFirst({
-      where: { id_produit: id }
+      where: { id_produit: productId }
     });
 
     if (inTickets) {
@@ -308,10 +344,17 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       );
     }
 
-    // Supprimer le produit
-    
-    await prisma.pRODUIT.delete({
-      where: { id_produit: id }
+    // Supprimer le produit en transaction (supprimer d'abord les images)
+    await prisma.$transaction(async (tx: any) => {
+      // 1. Supprimer les images associées
+      await tx.image.deleteMany({
+        where: { id_produit: productId }
+      });
+
+      // 2. Supprimer le produit
+      await tx.produit.delete({
+        where: { id_produit: productId }
+      });
     });
 
     return NextResponse.json({

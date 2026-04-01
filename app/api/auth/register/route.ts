@@ -27,7 +27,7 @@ export async function POST(request:NextRequest){
         }
         // on verifie si l'utilisateur existe deja onc on demande à la base de donnée //
 
-         const existingUser = await prisma.uTILISATEURS.findUnique({
+         const existingUser = await prisma.utilisateur.findUnique({
         where:{Email_user:email}
           });
 
@@ -48,7 +48,7 @@ export async function POST(request:NextRequest){
             const user = await prisma.$transaction(async (tx: any) => {
                             /* creation de notre utilisateur principal */
                             
-                            const newUser = await tx.uTILISATEURS.create({
+                            const newUser = await tx.utilisateur.create({
                                 data: {
                                     Nom_user: nom,
                                     Prenom_user: prenom,
@@ -59,7 +59,7 @@ export async function POST(request:NextRequest){
                             });
                             /* on precise si il s'agit du client */
                             if(role === 'CLIENT'){
-                                await tx.cLIENT.create({
+                                await tx.client.create({
                                     data: {
                                         id_user: newUser.id_user
                                     }
@@ -68,7 +68,7 @@ export async function POST(request:NextRequest){
 
                             /* pour le technicien */
                             if(role === 'TECHNICIEN'){
-                                await tx.tECHNICIEN.create({
+                                await tx.technicien.create({
                                     data: {
                                         id_user: newUser.id_user
                                     }

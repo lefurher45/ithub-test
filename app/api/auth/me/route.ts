@@ -24,7 +24,7 @@ export async function GET(request : NextRequest){
         const {user} = authResut;
         // on recupère les informations de l'utlisateur //
 
-        const userData = await prisma.uTILISATEURS.findUnique({
+        const userData = await prisma.utilisateur.findUnique({
             where:{id_user:user.userId},
             select: {
                 id_user:true,

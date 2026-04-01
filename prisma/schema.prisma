@@ -1,28 +1,10 @@
-// prisma/schema.prisma
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "mysql"
-}
-
-model CATEGORIE {
-  id_categorie  Int       @id @default(autoincrement()) @map("id_categorie")
-  Nom_categorie String    @map("Nom_categorie") @db.VarChar(100)
-  produits      PRODUIT[] // Prisma a besoin de ce champ
-
-  @@map("CATEGORIE")
-}
-
-model FOURNISSEUR {
-  id_fournisseur Int    @id @default(autoincrement()) @map("id_fournisseur")
-  nom_societe    String @map("nom_societe") @db.VarChar(100)
-  // ... tes autres champs ...
-
-  produits PRODUIT[] // Ajoute cette ligne si elle manque
-
-  @@map("FOURNISSEUR")
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -31,156 +13,174 @@ enum Role {
   ADMIN
 }
 
-model UTILISATEURS {
-  id_user       Int         @id @default(autoincrement()) @map("id_user")
-  Nom_user      String      @map("Nom_user") @db.VarChar(50)
-  Prenom_user   String      @map("Prenom_user") @db.VarChar(50)
-  Email_user    String      @unique @map("Email_user") @db.VarChar(150)
-  user_password String      @map("user_password") @db.VarChar(255)
-  role_type     Role        @default(CLIENT) @map("role_type")
-  CLIENT        CLIENT?
-  TECHNICIEN    TECHNICIEN?
-  MESSAGE       MESSAGE[]
+model Categorie {
+  id_categorie  Int       @id @default(autoincrement())
+  Nom_categorie String    @db.VarChar(100)
+  produits      Produit[]
+
+  @@map("CATEGORIE")
+}
+
+model Fournisseur {
+  id_fournisseur    Int       @id @default(autoincrement())
+  nom_societe       String    @db.VarChar(100)
+  contact_nom       String?   @db.VarChar(100)
+  email_fournisseur String?   @db.VarChar(150)
+  telephone         String?   @db.VarChar(20)
+  produits          Produit[]
+
+  @@map("FOURNISSEUR")
+}
+
+model Utilisateur {
+  id_user       Int         @id @default(autoincrement())
+  Nom_user      String      @db.VarChar(50)
+  Prenom_user   String      @db.VarChar(50)
+  Email_user    String      @unique @db.VarChar(150)
+  user_password String      @db.VarChar(255)
+  role_type     Role        @default(CLIENT)
+  client        Client?
+  technicien    Technicien?
+  messages      Message[]
 
   @@map("UTILISATEURS")
 }
 
-model CLIENT {
-  id_user         Int          @id @map("id_user")
-  adresse_livr    String?      @map("adresse_livr") @db.Text
-  points_fidelite Int          @default(0) @map("points_fidelite")
-  UTILISATEURS    UTILISATEURS @relation(fields: [id_user], references: [id_user])
-  COMMANDE        COMMANDE[]
-  APPAREIL        APPAREIL[]
+model Client {
+  id_user         Int          @id
+  adresse_livr    String?      @db.Text
+  points_fidelite Int          @default(0)
+  utilisateur     Utilisateur  @relation(fields: [id_user], references: [id_user])
+  commandes       Commande[]
+  appareils       Appareil[]
 
   @@map("CLIENT")
 }
 
-model TECHNICIEN {
-  id_user           Int                 @id @map("id_user")
-  specialite        String?             @map("specialite") @db.VarChar(100)
-  niveau_expertise  String?             @map("niveau_expertise") @db.VarChar(50)
-  UTILISATEURS      UTILISATEURS        @relation(fields: [id_user], references: [id_user])
-  TICKET_REPARATION TICKET_REPARATION[]
+model Technicien {
+  id_user           Int                @id
+  specialite        String?            @db.VarChar(100)
+  niveau_expertise  String?            @db.VarChar(50)
+  utilisateur       Utilisateur        @relation(fields: [id_user], references: [id_user])
+  tickets           TicketReparation[]
 
   @@map("TECHNICIEN")
 }
 
-model PRODUIT {
-  id_produit     Int    @id @default(autoincrement())
-  designation    String @db.VarChar(150)
-  // ... tes autres champs ...
+model Produit {
+  id_produit     Int          @id @default(autoincrement())
+  designation    String       @db.VarChar(150)
+  description    String?      @db.Text
+  prix_unitaire  Decimal      @db.Decimal(10, 2)
+  quantite_stock Int          @default(0)
   id_categorie   Int
   id_fournisseur Int
+  categorie      Categorie    @relation(fields: [id_categorie], references: [id_categorie])
+  fournisseur    Fournisseur  @relation(fields: [id_fournisseur], references: [id_fournisseur])
+  images         Image[]
+  contenus       Contenir[]
+  besoins        Necessiter[]
 
-  // AJOUTE CES LIGNES :
-
-  categorie   CATEGORIE   @relation(fields: [id_categorie], references: [id_categorie])
-  fournisseur FOURNISSEUR @relation(fields: [id_fournisseur], references: [id_fournisseur])
-
-  // Relations avec les tables de liaison
-  images   IMAGE[]
-  contenus contenir[]
-  besoins  necessiter[]
+  @@map("PRODUIT")
 }
 
-model IMAGE {
-  id_image   Int    @id @default(autoincrement())
-  url        String @db.VarChar(255)
+model Image {
+  id         Int     @id @default(autoincrement())
+  url        String  @db.VarChar(255)
   id_produit Int
+  produit    Produit @relation(fields: [id_produit], references: [id_produit])
 
-  // Relation vers le produit (Note le references: [id_produit])
-  produit PRODUIT @relation(fields: [id_produit], references: [id_produit])
+  @@map("IMAGE")
 }
 
-model COMMANDE {
-  id_commande     Int        @id @default(autoincrement()) @map("id_commande")
-  date_commande   DateTime   @default(now()) @map("date_commande")
-  statut_paiement String?    @map("statut_paiement") @db.VarChar(50)
-  id_user         Int        @map("id_user")
-  CLIENT          CLIENT     @relation(fields: [id_user], references: [id_user])
-  FACTURE         FACTURE?
-  contenir        contenir[]
+model Commande {
+  id_commande     Int        @id @default(autoincrement())
+  date_commande   DateTime   @default(now())
+  statut_paiement String?    @db.VarChar(50)
+  id_user         Int
+  client          Client     @relation(fields: [id_user], references: [id_user])
+  facture         Facture?
+  contenus        Contenir[]
 
   @@map("COMMANDE")
 }
 
-model FACTURE {
-  id_facture       Int      @id @default(autoincrement()) @map("id_facture")
-  num_fact         String?  @unique @map("num_fact") @db.VarChar(50)
-  date_fact        DateTime @map("date_fact")
-  montant_ttc      Decimal  @map("montant_ttc") @db.Decimal(10, 2)
-  methode_paiement String?  @map("methode_paiement") @db.VarChar(50)
-  id_commande      Int      @unique @map("id_commande")
-  COMMANDE         COMMANDE @relation(fields: [id_commande], references: [id_commande])
+model Facture {
+  id_facture       Int      @id @default(autoincrement())
+  num_fact         String?  @unique @db.VarChar(50)
+  date_fact        DateTime
+  montant_ttc      Decimal  @db.Decimal(10, 2)
+  methode_paiement String?  @db.VarChar(50)
+  id_commande      Int      @unique
+  commande         Commande @relation(fields: [id_commande], references: [id_commande])
 
   @@map("FACTURE")
 }
 
-model APPAREIL {
-  id_appareil       Int                 @id @default(autoincrement()) @map("id_appareil")
-  Marque            String?             @map("Marque") @db.VarChar(50)
-  Modele            String?             @map("Modele") @db.VarChar(50)
-  numero_serie      String?             @unique @map("numero_serie") @db.VarChar(100)
-  id_user           Int                 @map("id_user")
-  CLIENT            CLIENT              @relation(fields: [id_user], references: [id_user])
-  TICKET_REPARATION TICKET_REPARATION[]
+model Appareil {
+  id_appareil  Int                @id @default(autoincrement())
+  Marque       String?            @db.VarChar(50)
+  Modele       String?            @db.VarChar(50)
+  numero_serie String?            @unique @db.VarChar(100)
+  id_user      Int
+  client       Client             @relation(fields: [id_user], references: [id_user])
+  tickets      TicketReparation[]
 
   @@map("APPAREIL")
 }
 
-model TICKET_REPARATION {
-  id_ticket    Int          @id @default(autoincrement()) @map("id_ticket")
-  date_depot   DateTime     @default(now()) @map("date_depot")
-  panne        String?      @map("panne") @db.Text
-  statut_av    String?      @map("statut_av") @db.VarChar(50)
-  id_appareil  Int          @map("id_appareil")
-  id_user_tech Int?         @map("id_user_tech")
-  APPAREIL     APPAREIL     @relation(fields: [id_appareil], references: [id_appareil])
-  TECHNICIEN   TECHNICIEN?  @relation(fields: [id_user_tech], references: [id_user])
-  necessiter   necessiter[]
+model TicketReparation {
+  id_ticket    Int          @id @default(autoincrement())
+  date_depot   DateTime     @default(now())
+  panne        String?      @db.Text
+  statut_av    String?      @db.VarChar(50)
+  id_appareil  Int
+  id_user_tech Int?
+  appareil     Appareil     @relation(fields: [id_appareil], references: [id_appareil])
+  technicien   Technicien?  @relation(fields: [id_user_tech], references: [id_user])
+  besoins      Necessiter[]
 
   @@map("TICKET_REPARATION")
 }
 
-model SUJET {
-  id_sujet      Int       @id @default(autoincrement()) @map("id_sujet")
-  titre_sujet   String    @map("titre_sujet") @db.VarChar(200)
-  date_creation DateTime  @default(now()) @map("date_creation")
-  MESSAGE       MESSAGE[]
+model Sujet {
+  id_sujet      Int       @id @default(autoincrement())
+  titre_sujet   String    @db.VarChar(200)
+  date_creation DateTime  @default(now())
+  messages      Message[]
 
   @@map("SUJET")
 }
 
-model MESSAGE {
-  id_message       Int          @id @default(autoincrement()) @map("id_message")
-  contenu          String       @map("contenu") @db.Text
-  date_publication DateTime     @default(now()) @map("date_publication")
-  id_sujet         Int          @map("id_sujet")
-  id_user          Int          @map("id_user")
-  SUJET            SUJET        @relation(fields: [id_sujet], references: [id_sujet])
-  UTILISATEURS     UTILISATEURS @relation(fields: [id_user], references: [id_user])
+model Message {
+  id_message       Int         @id @default(autoincrement())
+  contenu          String      @db.Text
+  date_publication DateTime    @default(now())
+  id_sujet         Int
+  id_user          Int
+  sujet            Sujet       @relation(fields: [id_sujet], references: [id_sujet])
+  utilisateur      Utilisateur @relation(fields: [id_user], references: [id_user])
 
   @@map("MESSAGE")
 }
 
-model contenir {
+model Contenir {
   id_commande Int
   id_produit  Int
   quantite    Int
-  COMMANDE    COMMANDE @relation(fields: [id_commande], references: [id_commande])
-  PRODUIT     PRODUIT  @relation(fields: [id_produit], references: [id_produit])
+  commande    Commande @relation(fields: [id_commande], references: [id_commande])
+  produit     Produit  @relation(fields: [id_produit], references: [id_produit])
 
   @@id([id_commande, id_produit])
   @@map("contenir")
 }
 
-model necessiter {
+model Necessiter {
   id_ticket         Int
   id_produit        Int
-  quantite_utilisee Int               @default(1)
-  TICKET_REPARATION TICKET_REPARATION @relation(fields: [id_ticket], references: [id_ticket])
-  PRODUIT           PRODUIT           @relation(fields: [id_produit], references: [id_produit])
+  quantite_utilisee Int              @default(1)
+  ticket            TicketReparation @relation(fields: [id_ticket], references: [id_ticket])
+  produit           Produit          @relation(fields: [id_produit], references: [id_produit])
 
   @@id([id_ticket, id_produit])
   @@map("necessiter")

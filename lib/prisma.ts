@@ -1,15 +1,15 @@
-// lib/prisma.ts - Version pour Prisma v5
+// lib/prisma.ts
 import { PrismaClient } from '@prisma/client'
-const prismaClient = new PrismaClient()
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+declare global {
+  var prisma: PrismaClient | undefined
 }
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
-  log: ['query']
-})
+// Singleton pour éviter plusieurs instances en dev
+export const prisma =
+  global.prisma ??
+  new PrismaClient({
+    log: ['query', 'info', 'warn', 'error'], // optionnel
+  })
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma
-}
+if (process.env.NODE_ENV !== 'production') global.prisma = prisma

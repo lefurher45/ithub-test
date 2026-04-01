@@ -26,7 +26,7 @@ export async function POST(request:NextRequest) {
 
         // il va chercher l'utilisateur dans la base de donnée //
 
-        const user = await prisma.uTILISATEURS.findUnique({
+        const user = await prisma.utilisateur.findUnique({
             where:{Email_user:email}
         });
         if (!user){

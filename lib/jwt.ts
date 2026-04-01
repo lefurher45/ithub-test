@@ -16,7 +16,7 @@ const JWT_SECRET = process.env.JWT_SECRET
 
 // ici nous allons definir la durée des Tokens par defaut pour s'assurer que une section ne dure pas trop longtemps donc deux temps 
 
-const ACCESS_TOKEN_EXPIRES = '1h'; // access token court important  pour la section des api //
+const ACCESS_TOKEN_EXPIRES = '10d'; // access token court important  pour la section des api //
 const REFRESH_TOKEN_EXPIRES = '30d'; // oblige notre client a se reconnecter après 30 jours pour empecher que une vole de session ne soit definitif //
 
 // nous allons definir le payload qui va contenir les infomations utilisé pour se connecter par les utilisateurs 

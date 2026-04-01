@@ -1,16 +1,15 @@
 // il s'agit de creer la route qui va permettre de creer la route pour reucperer les categories mais aussi les creez //
 
-import { NextRequest,NextResponse } from "next/server";
-import { Prisma } from "@/app/generated/prisma/browser";
+// app/api/categories/route.ts
+import { NextRequest, NextResponse } from "next/server";
 import { authenticate, requireRole } from '@/lib/middleware/auth';
 import { prisma } from "@/lib/prisma";
-
                                 /* FONCTION DE RECUPERATION ET DE CHARGEMENT DES CATEGORIES */
 // cette fonction va permettre de recuperes les categories qui sont public //
 
 export async function GET(request:NextRequest){
     try{
-        const categories = await prisma.cATEGORIE.findMany({
+        const categories = await prisma.categorie.findMany({
             orderBy: {
             Nom_categorie : 'asc'
             }
@@ -65,7 +64,7 @@ export async function POST(request : NextRequest) {
 
         // important de verifier l'existance effective de la catégorie //
 
-        const existingCategory = await prisma.cATEGORIE.findFirst({
+        const existingCategory = await prisma.categorie.findFirst({
             where : {
                 Nom_categorie : {
                     equals : Nom_categorie.trim(),
@@ -83,7 +82,7 @@ export async function POST(request : NextRequest) {
 
         // on creer la catégorie 
 
-        const category = await prisma.cATEGORIE.create({
+        const category = await prisma.categorie.create({
             data : {
                 Nom_categorie : Nom_categorie.trim()
             }

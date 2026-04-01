@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { nom_societe, contact_nom, email_fournisseur, telephone } = body;
 
-    const fournisseur = await prisma.fOURNISSEUR.create({
+    const fournisseur = await prisma.fournisseur.create({
       data: {
         nom_societe,
         contact_nom,
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   try {
-    const fournisseurs = await prisma.fOURNISSEUR.findMany();
+    const fournisseurs = await prisma.fournisseur.findMany();
     return NextResponse.json({ fournisseurs });
   } catch (error) {
     console.error(error);

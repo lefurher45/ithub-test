@@ -3,3 +3,58 @@ commande importante pour lancer la base ou l'utilitaire de la base de données
 sudo systemctl start apache2
 sudo systemctl start mariadb
 sudo systemctl enable apache2 mariadb
+git clone -b backend https://github.com/lightbakpassim/IT-HUB-STORE.git
+npm install
+
+installer prisma 
+npm install @prisma/client
+npm install prisma --save-dev
+npx prisma generate 
+
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nom": "Admin",
+    "prenom": "System",
+    "email": "admin@it-hub-store.com",
+    "password": "Admin123!",
+    "role": "ADMIN"
+  }'
+  curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email":"admin@it-hub-store.com",
+    "password": "Admin123!"
+  }'
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaXQtaHViLXN0b3JlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc3NTAxNjY0NSwiZXhwIjoxNzc1MTAzMDQ1fQ.zWfVKHAQkaC223D1Afe3FI3D_lJgqGcG6dXvn5rg_Vw
+  curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nom": "Dupont",
+    "prenom": "Jean",
+    "email": "jean.dupont@email.com",
+    "password": "client123",
+    "role": "CLIENT"
+  }'
+  connexion 
+
+  curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "jean.dupont@email.com",
+    "password": "client123"
+  }'
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiamVhbi5kdXBvbnRAZW1haWwuY29tIiwicm9sZSI6IkNMSUVOVCIsImlhdCI6MTc3NTAyMTUwMCwiZXhwIjoxNzc1ODg1NTAwfQ.vGySznnhLc6klTYLoXptG143y2RjYmrhY2YolqfxR7g
+TECHINICIEN 
+
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaXQtaHViLXN0b3JlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc3NTAxMTk2MywiZXhwIjoxNzc1MDE1NTYzfQ.H1dak24D8qJvyKVw4oGY7ZtOecYjzYb3uJLcC9bmDv4" \
+  -d '{
+    "nom": "Dubois",
+    "prenom": "Thomas",
+    "email": "thomas.tech@email.com",
+    "password": "tech123",
+    "role": "TECHNICIEN"
+  }'
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjUsImVtYWlsIjoidGhvbWFzLnRlY2hAZW1haWwuY29tIiwicm9sZSI6IlRFQ0hOSUNJRU4iLCJpYXQiOjE3NzUwMjEyNjUsImV4cCI6MTc3NTEwNzY2NX0.Apajx6UsGVAmCaenpe1wmjsO6jNsFO57i6Xzjcw2Xlw
