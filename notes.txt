@@ -11,6 +11,19 @@ npm install @prisma/client
 npm install prisma --save-dev
 npx prisma generate 
 
+github 
+# 1. Voir les fichiers modifiés
+git status
+
+# 2. Ajouter tous les fichiers
+git add .
+
+# 3. Commit
+git commit -m "feat: ajout des routes API (auth, products, categories, tickets, orders, forum, appareils)"
+
+# 4. Pousser sur ta branche
+git push origin backend
+
 curl -X POST http://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
@@ -26,7 +39,7 @@ curl -X POST http://localhost:3000/api/auth/register \
     "email":"admin@it-hub-store.com",
     "password": "Admin123!"
   }'
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaXQtaHViLXN0b3JlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc3NTAxNjY0NSwiZXhwIjoxNzc1MTAzMDQ1fQ.zWfVKHAQkaC223D1Afe3FI3D_lJgqGcG6dXvn5rg_Vw
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaXQtaHViLXN0b3JlLmNvbSIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc3NTA0NjUxOCwiZXhwIjoxNzc1OTEwNTE4fQ.I9lkW4ijAsWxsGOMm4XgaAbs4cJqwi2bhCo5TOGwpFo
   curl -X POST http://localhost:3000/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
